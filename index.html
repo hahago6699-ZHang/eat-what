@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>今天吃什么？</title>
+<style>
+  /* 练习 2  改这里的颜色 */
+  :root { --accent: #b44223; }
+  * { box-sizing: border-box }
+  body { margin:0; padding:24px; min-height:100vh; display:grid; place-items:center;
+    background:#f5efdf; color:#332b22; font:16px/1.6 system-ui,sans-serif }
+  main { width:min(100%,440px); background:#fffdf7; padding:clamp(20px,6vw,40px);
+    border:1px solid #ded5bf; border-radius:24px; box-shadow:0 16px 45px #65492012 }
+  h1 { font-size:26px; margin:0; text-align:center }
+  output { display:grid; place-items:center; min-height:150px; margin:24px 0;
+    background:#f7efdb; border-radius:18px; color:var(--accent);
+    font:bold 30px/1.4 serif; padding:14px; overflow-wrap:anywhere }
+  button,textarea { display:block; width:100%; font:inherit; border-radius:12px; padding:12px }
+  button { background:var(--accent); color:white; border:0; cursor:pointer; font-weight:bold }
+  button:active { transform:translateY(2px) }
+  details { margin-top:22px }
+  summary { cursor:pointer }
+  textarea { margin:12px 0; background:white; border:1px solid #ccc2ae; resize:vertical }
+  small { color:#736653 }
+</style>
+<main>
+  <!-- 练习 1  改这里的标题 -->
+  <h1>今天吃什么？</h1>
+  <output id="result" aria-live="polite">等你抽一道菜</output>
+  <button id="pick">帮我选一道</button>
+  <details open>
+    <summary>编辑菜单</summary>
+    <textarea id="menu" rows="4" aria-label="每行一道菜">番茄牛腩面
+鱼香肉丝
+香菇鸡肉饭
+酸菜鱼</textarea>
+    <small>每行一道菜。刷新页面后恢复默认菜单。</small>
+  </details>
+</main>
+<script>
+  const menu = document.querySelector("#menu");
+  const result = document.querySelector("#result");
+  document.querySelector("#pick").onclick = () => {
+    const lines = menu.value.split("\n").map(item => item.trim()).filter(Boolean);
+    const dishes = [...new Set(lines)];
+    if (dishes.length === 0) {
+      result.textContent = "请先写一道菜";
+      return;
+    }
+    // 练习 3  这里决定哪些菜可以参与抽取
+    const choices = dishes;
+    const index = Math.floor(Math.random() * choices.length);
+    result.textContent = choices[index];
+  };
+</script>
+</html>
