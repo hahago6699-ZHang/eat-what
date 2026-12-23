@@ -22,6 +22,10 @@
   summary { cursor:pointer }
   textarea { margin:12px 0; background:white; border:1px solid #ccc2ae; resize:vertical }
   small { color:#736653 }
+  .tools { display:flex; align-items:center; gap:12px; flex-wrap:wrap }
+  #reset { width:auto; background:transparent; color:var(--accent); margin-left:auto;
+    padding:8px 0; font-size:14px; text-decoration:underline; text-underline-offset:4px }
+  #status { display:block; min-height:1.6em }
 </style>
 <main>
   <!-- 练习 1  改这里的标题 -->
@@ -34,12 +38,55 @@
 鱼香肉丝
 香菇鸡肉饭
 酸菜鱼</textarea>
-    <small>每行一道菜。刷新页面后恢复默认菜单。</small>
+    <div class="tools">
+      <small>每行一道菜，仅保存在本浏览器。</small>
+      <button id="reset">恢复默认菜单</button>
+    </div>
+    <small id="status" role="status"></small>
   </details>
 </main>
 <script>
   const menu = document.querySelector("#menu");
   const result = document.querySelector("#result");
+  const statusLine = document.querySelector("#status");
+  const key = "eat-what:menu:v1";
+  const defaults = menu.defaultValue;
+  const initialResult = result.textContent;
+
+  // 打开页面时读取上次保存的菜单，首次使用保留默认值。
+  try {
+    const saved = localStorage.getItem(key);
+    if (saved && saved.trim()) menu.value = saved;
+  } catch {
+    statusLine.textContent = "无法读取本地菜单，仍可抽取。";
+  }
+
+  menu.oninput = () => {
+    result.textContent = initialResult;
+    if (!menu.value.trim()) {
+      statusLine.textContent = "空菜单不保存，刷新后恢复上次菜单。";
+      return;
+    }
+    try {
+      localStorage.setItem(key, menu.value);
+      statusLine.textContent = "已自动保存";
+    } catch {
+      statusLine.textContent = "保存失败，本次仍可抽取。";
+    }
+  };
+
+  document.querySelector("#reset").onclick = () => {
+    if (!confirm("恢复默认的四道菜？当前自定义菜单将被替换。")) return;
+    menu.value = defaults;
+    result.textContent = initialResult;
+    try {
+      localStorage.removeItem(key);
+      statusLine.textContent = "已恢复默认菜单";
+    } catch {
+      statusLine.textContent = "本页已恢复，无法清除本地记录。";
+    }
+  };
+
   document.querySelector("#pick").onclick = () => {
     const lines = menu.value.split("\n").map(item => item.trim()).filter(Boolean);
     const dishes = [...new Set(lines)];
@@ -54,3 +101,4 @@
   };
 </script>
 </html>
+
